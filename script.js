@@ -5,6 +5,8 @@ const themeToggle = document.querySelector('.theme-toggle');
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const themeKey = 'aswin-portfolio-theme';
 const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+let particleRgb = '182,243,106';
+let particleSoftRgb = '179,186,198';
 
 function storedTheme() {
   try {
@@ -27,6 +29,7 @@ function applyTheme(theme, persist = false) {
     themeToggle.setAttribute('aria-pressed', String(isLight));
     themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
   }
+  syncParticleTheme();
 }
 
 applyTheme(storedTheme() || (systemTheme.matches ? 'light' : 'dark'));
@@ -130,4 +133,124 @@ if (copyButton && copyStatus) {
       copyStatus.textContent = '';
     }, 3000);
   });
+}
+
+const particleCanvas = document.querySelector('.particles');
+const particleCtx = particleCanvas && particleCanvas.getContext('2d');
+const pointer = { x: -1000, y: -1000 };
+let particles = [];
+let particleWidth = 0;
+let particleHeight = 0;
+let particleFrame = null;
+
+function cssRgb(value) {
+  const hex = value.trim().slice(1);
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    return `${parseInt(hex.slice(0, 2), 16)},${parseInt(hex.slice(2, 4), 16)},${parseInt(hex.slice(4, 6), 16)}`;
+  }
+  return value.trim();
+}
+
+function syncParticleTheme() {
+  const styles = getComputedStyle(root);
+  particleRgb = styles.getPropertyValue('--accent-rgb').trim() || '182,243,106';
+  particleSoftRgb = cssRgb(styles.getPropertyValue('--text-mid')) || '179,186,198';
+}
+
+function drawParticles() {
+  if (!particleCtx) return;
+  particleCtx.clearRect(0, 0, particleWidth, particleHeight);
+  particles.forEach((p) => {
+    const dx = p.x - pointer.x;
+    const dy = p.y - pointer.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > 0 && distance < 110) {
+      p.x += (dx / distance) * 0.8;
+      p.y += (dy / distance) * 0.8;
+    }
+    p.x += p.vx;
+    p.y += p.vy;
+    p.phase += 0.01;
+    if (p.x < -10) p.x = particleWidth + 10;
+    if (p.x > particleWidth + 10) p.x = -10;
+    if (p.y < -10) p.y = particleHeight + 10;
+    if (p.y > particleHeight + 10) p.y = -10;
+    const rgb = p.soft ? particleSoftRgb : particleRgb;
+    const alpha = p.alpha * (0.7 + Math.sin(p.phase) * 0.3);
+    particleCtx.beginPath();
+    particleCtx.fillStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
+    particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    particleCtx.fill();
+    if (!p.soft) {
+      particleCtx.beginPath();
+      particleCtx.fillStyle = `rgba(${rgb},${(alpha * 0.12).toFixed(3)})`;
+      particleCtx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+      particleCtx.fill();
+    }
+  });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const a = particles[i];
+      const b = particles[j];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (distance > 105) continue;
+      particleCtx.beginPath();
+      particleCtx.strokeStyle = `rgba(${particleRgb},${(0.07 * (1 - distance / 105)).toFixed(3)})`;
+      particleCtx.lineWidth = 0.6;
+      particleCtx.moveTo(a.x, a.y);
+      particleCtx.lineTo(b.x, b.y);
+      particleCtx.stroke();
+    }
+  }
+}
+
+function resizeParticles() {
+  if (!particleCanvas || !particleCtx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  particleWidth = window.innerWidth;
+  particleHeight = window.innerHeight;
+  particleCanvas.width = particleWidth * dpr;
+  particleCanvas.height = particleHeight * dpr;
+  particleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.min(62, Math.max(28, Math.round((particleWidth * particleHeight) / 24000)));
+  particles = Array.from({ length: count }, () => ({
+    x: Math.random() * particleWidth,
+    y: Math.random() * particleHeight,
+    r: Math.random() * 1.6 + 0.7,
+    vx: (Math.random() - 0.5) * 0.24,
+    vy: (Math.random() - 0.5) * 0.24,
+    alpha: Math.random() * 0.35 + 0.12,
+    phase: Math.random() * Math.PI * 2,
+    soft: Math.random() > 0.75
+  }));
+  drawParticles();
+}
+
+function animateParticles() {
+  drawParticles();
+  particleFrame = window.requestAnimationFrame(animateParticles);
+}
+
+if (particleCanvas && particleCtx) {
+  resizeParticles();
+  if (!reducedMotion) {
+    particleFrame = window.requestAnimationFrame(animateParticles);
+    window.addEventListener('pointermove', (event) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      pointer.x = -1000;
+      pointer.y = -1000;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(particleFrame);
+        particleFrame = null;
+      } else if (!particleFrame) {
+        particleFrame = window.requestAnimationFrame(animateParticles);
+      }
+    });
+  }
+  window.addEventListener('resize', resizeParticles);
 }

@@ -10,6 +10,7 @@ button{font:inherit}
 .section{padding-block:112px}
 .scroll-progress{position:fixed;top:0;left:0;width:0;height:2px;z-index:30;background:linear-gradient(90deg,var(--accent),var(--accent-hover));box-shadow:0 0 12px rgba(var(--accent-rgb),.6)}
 .bg-grid{position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent 75%);mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent 75%)}
+.particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.85}
 .page-glow{position:absolute;z-index:-1;top:-220px;left:50%;width:min(700px,100vw);height:650px;background:radial-gradient(ellipse,var(--glow),transparent 68%);pointer-events:none;animation:glow-drift 12s ease-in-out infinite alternate}
 .accent{color:var(--accent)}
 .muted{color:var(--muted)}
@@ -209,6 +210,15 @@ button{font:inherit}
 .hero-copy .reveal:nth-child(3){transition-delay:.12s}
 .hero-copy .reveal:nth-child(4){transition-delay:.18s}
 .hero-copy .reveal:nth-child(5){transition-delay:.24s}
+.tech-marquee{position:relative;overflow:hidden;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-soft);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee-inner{display:flex;width:max-content;animation:marquee 44s linear infinite}
+.tech-marquee:hover .marquee-inner{animation-play-state:paused}
+.tech-marquee.reverse .marquee-inner{animation-direction:reverse}
+.marquee-group{display:flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap}
+.marquee-item{font:500 11px var(--mono);letter-spacing:.14em;color:var(--text-mid);text-transform:uppercase}
+.marquee-item::before{content:"";display:inline-block;width:5px;height:5px;margin-right:10px;border-radius:50%;background:var(--accent);vertical-align:middle;box-shadow:0 0 10px rgba(var(--accent-rgb),.55)}
+.marquee-star{color:var(--accent);font-size:10px;opacity:.8}
+@keyframes marquee{to{transform:translateX(-50%)}}
 @keyframes shimmer{to{background-position:200% 0}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes glow-drift{from{transform:translateX(-50%) translateY(0) scale(1)}to{transform:translateX(-50%) translateY(24px) scale(1.08)}}
