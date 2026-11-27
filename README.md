@@ -17,5 +17,5 @@ No build command or publish directory is needed for this static site.
 ## Before publishing
 - Check the résumé PDF in `assets/resume.pdf`.
 - Verify the phone number and email are the contact details you want public.
-- Add your GitHub and LinkedIn URLs if you want social links displayed. They were not added as clickable links because the resume content provided no verified profile URLs.
+- LinkedIn is linked in the contact section and footer. Add a GitHub URL if you want that shown too.
 - The project visuals are CSS illustrations, not screenshots of actual client products.

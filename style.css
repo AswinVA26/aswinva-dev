@@ -202,7 +202,8 @@ button{font:inherit}
 .footer p,.copyright,.back-top{font-size:10px;color:var(--muted-2)}
 .footer p{margin:0}
 .back-top{margin-left:auto}
-.back-top:hover{color:var(--accent)}
+.back-top:hover,.footer-social:hover{color:var(--accent)}
+.footer-social{font-size:10px;color:var(--muted-2)}
 .copyright{border-left:1px solid var(--line-strong);padding-left:18px}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .js .reveal.is-visible{opacity:1;transform:none}
