@@ -675,6 +675,12 @@ ul { list-style: none; }
     radial-gradient(ellipse 35% 35% at 85% 75%, rgba(255,232,106,0.14), transparent 65%),
     linear-gradient(145deg, #11160d 0%, #080a07 45%, #0a120d 100%);
 }
+.visual-query {
+  background:
+    radial-gradient(ellipse 70% 60% at 72% 30%, rgba(213,255,0,0.22), transparent 58%),
+    radial-gradient(ellipse 55% 50% at 22% 78%, rgba(103,232,249,0.16), transparent 62%),
+    linear-gradient(145deg, #0d1410 0%, #070a08 45%, #0a1214 100%);
+}
 .visual-noise {
   position: absolute; inset: 0; opacity: 0.2;
   background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
