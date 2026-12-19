@@ -206,7 +206,7 @@ if (year) year.textContent = new Date().getFullYear();
       tags: ['Laravel', 'PHP', 'MySQL', 'Tailwind CSS'],
       href: 'https://gym-management-weld.vercel.app/',
       cta: 'Live Preview',
-      github: ''
+      github: 'https://github.com/AswinVA26/gym_management'
     },
     {
       kicker: 'PERSONAL / WEB APP',
@@ -217,7 +217,7 @@ if (year) year.textContent = new Date().getFullYear();
       tags: ['MySQL', 'JavaScript', 'AI', 'Web App'],
       href: 'https://querypilot-ai.netlify.app/',
       cta: 'Live Preview',
-      github: ''
+      github: 'https://github.com/AswinVA26/querypilot-ai'
     },
     {
       kicker: 'PERSONAL / 3D GAME',
@@ -343,24 +343,24 @@ if (year) year.textContent = new Date().getFullYear();
     if (a < 0.0001) {
       x = 0; y = 0; z = 0; ry = 0; rz = 0; sc = 1; op = 1;
     } else if (pos > 0) {
-      // behind to the right (next cards)
+      // behind stack (file-like): slight offset + depth
       const t = Math.min(a, 2.6);
-      x = 18 * t + 2.2 * t * t;
-      y = 6 * t;
-      z = -150 * t;
-      ry = -7.5 * t;
-      rz = -0.9 * t;
-      sc = 1 - 0.085 * t;
-      op = t < 1 ? lerp(1, 0.72, t) : t < 2 ? lerp(0.72, 0.42, t - 1) : lerp(0.42, 0, clamp((t - 2) / 0.8, 0, 1));
+      x = 10 * t + 1.2 * t * t;
+      y = 10 * t;
+      z = -120 * t;
+      ry = -4.5 * t;
+      rz = -0.5 * t;
+      sc = 1 - 0.06 * t;
+      op = t < 1 ? lerp(1, 0.62, t) : t < 2 ? lerp(0.62, 0.32, t - 1) : lerp(0.32, 0, clamp((t - 2) / 0.8, 0, 1));
     } else {
       // previous card peeks from left
       const t = Math.min(a, 1.2);
-      x = -14 * t;
+      x = -10 * t;
       y = 8 * t;
-      z = -170 * t;
-      ry = 7 * t;
-      rz = 0.7 * t;
-      sc = 1 - 0.1 * t;
+      z = -140 * t;
+      ry = 4 * t;
+      rz = 0.4 * t;
+      sc = 1 - 0.08 * t;
       op = t < 0.2 ? lerp(1, 0.16, t / 0.2) : 0;
     }
 
@@ -389,7 +389,8 @@ if (year) year.textContent = new Date().getFullYear();
     slide.classList.toggle('is-prev', isPrev && a < 1.6);
     slide.classList.toggle('is-prev-2', isPrev && a >= 1.6);
     slide.classList.toggle('is-far', a >= 2.6);
-    slide.style.pointerEvents = (isActive || (pos > 0.2 && pos < 2.4)) ? 'auto' : 'none';
+    // only top (active) and the single next card are interactive -> "file stack" feel
+    slide.style.pointerEvents = (isActive || isNext) ? 'auto' : 'none';
     slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
 
     // parallax inner image a bit
@@ -492,8 +493,8 @@ if (year) year.textContent = new Date().getFullYear();
     const dy = e.clientY - startY;
 
     if (!dragging) {
-      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      if (Math.abs(dy) > Math.abs(dx) * 1.15 && e.pointerType === 'touch') {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.1 && e.pointerType === 'touch') {
         pointerDown = false;
         return;
       }
@@ -504,7 +505,7 @@ if (year) year.textContent = new Date().getFullYear();
     }
 
     const width = rect.width || 1;
-    dragOffset = clamp(dx / (width * 0.55), -1.6, 1.6);
+    dragOffset = clamp(dx / (width * 0.85), -1, 1);
 
     const now = performance.now();
     const dt = Math.max(8, now - lastTime);
@@ -522,12 +523,11 @@ if (year) year.textContent = new Date().getFullYear();
 
     if (wasDragging) {
       stage.dataset.dragged = 'true';
-      const momentum = clamp(dragVelocity * 14, -1.2, 1.2);
+      const momentum = clamp(dragVelocity * 6, -0.35, 0.35);
       const projected = dragOffset + momentum;
       let step = 0;
-      if (projected > 0.32) step = Math.round(projected);
-      else if (projected < -0.32) step = Math.round(projected);
-      step = clamp(step, -2, 2);
+      if (projected > 0.28) step = 1;
+      else if (projected < -0.28) step = -1;
       active = mod(active - step);
       dragOffset = 0;
       setTimeout(() => { stage.dataset.dragged = 'false'; }, 0);
@@ -544,16 +544,20 @@ if (year) year.textContent = new Date().getFullYear();
     }
   }
 
-  // Click stacked cards
+  // Click stacked cards (only the immediate next card is clickable, like a file stack)
   slides.forEach((slide) => {
     slide.addEventListener('click', (e) => {
       if (slide.classList.contains('is-active')) return;
       if (stage.dataset.dragged === 'true') { e.preventDefault(); e.stopPropagation(); return; }
       const i = Number(slide.dataset.index);
       if (Number.isNaN(i)) return;
-      active = mod(i);
-      dragOffset = 0;
-      markInteracted();
+      const pos = (() => { let p = i - active; if (p > total / 2) p -= total; if (p < -total / 2) p += total; return p; })();
+      // only advance by one (top of stack) or go back one
+      if (pos === 1 || pos === -1 || pos === 1 - total || pos === total - 1) {
+        active = mod(i);
+        dragOffset = 0;
+        markInteracted();
+      }
     });
   });
 

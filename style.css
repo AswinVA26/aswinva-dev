@@ -737,8 +737,8 @@ ul { list-style: none; }
 /* Positions (JS drives transforms; these are fallbacks / state cues) */
 .p-slide { opacity: 0; filter: brightness(0.35) saturate(0.2); z-index: 0; pointer-events: none; }
 .p-slide.is-active { opacity: 1; filter: brightness(1) saturate(1); z-index: 5; pointer-events: auto; }
-.p-slide.is-next { opacity: 0.72; filter: brightness(0.52) saturate(0.35); z-index: 4; pointer-events: auto; cursor: pointer; }
-.p-slide.is-next-2 { opacity: 0.42; filter: brightness(0.35) saturate(0.15); z-index: 3; pointer-events: auto; cursor: pointer; }
+.p-slide.is-next { opacity: 0.82; filter: brightness(0.62) saturate(0.45); z-index: 4; pointer-events: auto; cursor: pointer; }
+.p-slide.is-next-2 { opacity: 0.55; filter: brightness(0.42) saturate(0.25); z-index: 3; pointer-events: none; cursor: default; }
 .p-slide.is-prev { opacity: 0; filter: brightness(0.4) saturate(0.2); z-index: 2; pointer-events: none; }
 .p-slide.is-prev-2 { opacity: 0; filter: brightness(0.3) saturate(0.1); z-index: 1; pointer-events: none; }
 .p-slide.is-far { opacity: 0; pointer-events: none; z-index: 0; }
